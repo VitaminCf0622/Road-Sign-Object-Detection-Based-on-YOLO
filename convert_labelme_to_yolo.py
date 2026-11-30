@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from __future__ import annotations
 
 """
@@ -21,12 +20,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import random
 import shutil
 from collections import Counter
 from pathlib import Path
-
 
 # 类别映射：原始标签 → 统一后的类别名
 # 纵向裂缝 合并到 纵向裂纹
@@ -61,14 +58,12 @@ LABEL_TO_ID = {name: idx for idx, name in enumerate(CLASS_NAMES)}
 
 
 def convert_json_to_yolo_txt(json_path: Path) -> tuple[str | None, list[str]]:
-    """
-    将单个 LabelMe JSON 转换为 YOLO txt 行列表。
+    """将单个 LabelMe JSON 转换为 YOLO txt 行列表。.
 
     Returns:
-        (图片文件名, YOLO 标注行列表)。如果 JSON 无有效标注则返回 (stem, [])。
-        如果 JSON 找不到对应图片则返回 (None, [])。
+        (图片文件名, YOLO 标注行列表)。如果 JSON 无有效标注则返回 (stem, [])。: 如果 JSON 找不到对应图片则返回 (None, [])。
     """
-    with open(json_path, "r", encoding="utf-8") as f:
+    with open(json_path, encoding="utf-8") as f:
         data = json.load(f)
 
     img_w = data.get("imageWidth")
@@ -118,7 +113,7 @@ def convert_json_to_yolo_txt(json_path: Path) -> tuple[str | None, list[str]]:
 
 
 def find_image(input_dir: Path, stem: str) -> Path | None:
-    """在输入目录下查找同名图片（支持 jpg/jpeg/png）。"""
+    """在输入目录下查找同名图片（支持 jpg/jpeg/png）。."""
     for ext in (".jpg", ".jpeg", ".png", ".bmp"):
         p = input_dir / f"{stem}{ext}"
         if p.exists():
@@ -127,7 +122,7 @@ def find_image(input_dir: Path, stem: str) -> Path | None:
 
 
 def write_yaml(output_path: Path, train_ratio: float, val_ratio: float, test_ratio: float):
-    """生成 YOLOv5 格式的 data.yaml。"""
+    """生成 YOLOv5 格式的 data.yaml。."""
     nc = len(CLASS_NAMES)
     names_str = "\n".join(f"  {i}: {n}" for i, n in enumerate(CLASS_NAMES))
     yaml_content = f"""# 道路病害与设施检测数据集
@@ -186,7 +181,7 @@ def main():
 
     # 1. 收集所有 JSON 文件
     json_files = sorted(input_dir.glob("*.json"))
-    print(f"\n=== LabelMe → YOLOv5 转换开始 ===")
+    print("\n=== LabelMe → YOLOv5 转换开始 ===")
     print(f"输入目录: {input_dir}")
     print(f"输出目录: {output_dir}")
     print(f"JSON 文件数: {len(json_files)}")
@@ -221,10 +216,10 @@ def main():
         if i % 500 == 0:
             print(f"  已处理 {i}/{len(json_files)} ...")
 
-    print(f"\n转换完成:")
+    print("\n转换完成:")
     print(f"  有效样本: {len(samples)}")
     print(f"  跳过（无图片/无有效标注）: {skipped_no_img + skipped_no_label}")
-    print(f"\n各类别标注数统计:")
+    print("\n各类别标注数统计:")
     for name, cnt in stats.most_common():
         print(f"  {name}: {cnt}")
 
@@ -239,7 +234,7 @@ def main():
         "test": samples[n_train + n_val :],
     }
 
-    print(f"\n数据集划分:")
+    print("\n数据集划分:")
     print(f"  train: {len(splits['train'])}")
     print(f"  val:   {len(splits['val'])}")
     print(f"  test:  {len(splits['test'])}")
@@ -265,8 +260,8 @@ def main():
     # 5. 生成 data.yaml
     write_yaml(output_dir / "road_sign.yaml", args.train, args.val, args.test)
 
-    print(f"\n=== 转换完成 ===")
-    print(f"使用方法:")
+    print("\n=== 转换完成 ===")
+    print("使用方法:")
     print(f"  训练: python train.py --data {output_dir / 'road_sign.yaml'} --weights yolov5s.pt")
     print(f"  检测: python detect.py --data {output_dir / 'road_sign.yaml'} --weights runs/train/exp/weights/best.pt")
 
