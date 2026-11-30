@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-道路标签识别系统 - PyQt5 图形界面
+道路标签识别系统 - PyQt5 图形界面.
 
 功能：
 - 加载训练好的 YOLOv5 权重（自动查找 runs/train/*/weights/best.pt）
@@ -75,7 +74,7 @@ IMGSZ = 640
 
 
 def find_weights():
-    """查找训练产出的 best.pt，优先取最新。"""
+    """查找训练产出的 best.pt，优先取最新。."""
     candidates = sorted(
         (ROOT / "runs" / "train").glob("*/weights/best.pt"),
         key=lambda p: p.stat().st_mtime,
@@ -85,7 +84,7 @@ def find_weights():
 
 
 def get_font(size):
-    """加载支持中文的字体。"""
+    """加载支持中文的字体。."""
     for p in (
         "C:/Windows/Fonts/msyh.ttc",
         "C:/Windows/Fonts/msyhbd.ttc",
@@ -101,7 +100,7 @@ def get_font(size):
 
 
 class RoadDetector:
-    """YOLOv5 推理封装（letterbox → NMS → 中文标注绘制）。"""
+    """YOLOv5 推理封装（letterbox → NMS → 中文标注绘制）。."""
 
     def __init__(self, weights, device=None):
         if device is None:
@@ -111,7 +110,7 @@ class RoadDetector:
         self.stride = int(self.model.stride.max())
         self.names = self.model.names  # dict: id -> 英文类名
         self.colors = {}
-        for i, name in self.names.items():
+        for i in self.names:
             hue = int(180 * i / max(1, len(self.names)))
             hsv = np.uint8([[[hue, 220, 230]]])
             bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)[0][0]
@@ -119,13 +118,12 @@ class RoadDetector:
 
     @torch.no_grad()
     def infer(self, frame, conf_thres=0.25, iou_thres=0.45):
-        """
-        对 BGR 图像推理。
+        """对 BGR 图像推理。.
 
         Returns:
             (标注后的 BGR 图像, 检测结果列表 [(cls_id, 中文名, 置信度, (x1,y1,x2,y2))])
         """
-        img, ratio, pad = letterbox(frame, (IMGSZ, IMGSZ), stride=self.stride, auto=True)
+        img, _ratio, _pad = letterbox(frame, (IMGSZ, IMGSZ), stride=self.stride, auto=True)
         img = img[:, :, ::-1].transpose(2, 0, 1)  # BGR → RGB, HWC → CHW
         img = np.ascontiguousarray(img)
         tensor = torch.from_numpy(img).to(self.device).float() / 255.0
@@ -145,7 +143,7 @@ class RoadDetector:
         return self.draw(frame, results), results
 
     def draw(self, frame, results):
-        """用 PIL 在图像上绘制检测框和中文标签。"""
+        """用 PIL 在图像上绘制检测框和中文标签。."""
         img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         draw = ImageDraw.Draw(img)
         font_size = max(14, int(img.width / 70))
@@ -180,9 +178,9 @@ class MainWindow(QMainWindow):
         self.cap = None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._on_timer)
-        self.current_frame = None   # 当前原始帧 (BGR)
-        self.annotated = None       # 当前标注帧 (BGR)
-        self.current_image = None   # 用于 QLabel 自适应缩放
+        self.current_frame = None  # 当前原始帧 (BGR)
+        self.annotated = None  # 当前标注帧 (BGR)
+        self.current_image = None  # 用于 QLabel 自适应缩放
 
         self._build_ui(weights)
         self._load_model(weights)
@@ -288,9 +286,7 @@ class MainWindow(QMainWindow):
     def _fit_view(self):
         if self.current_image is None:
             return
-        self.view.setPixmap(
-            self.current_image.scaled(self.view.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        )
+        self.view.setPixmap(self.current_image.scaled(self.view.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
     def _update_stats(self, results):
         self.list_stats.clear()
@@ -307,8 +303,10 @@ class MainWindow(QMainWindow):
     def open_image(self):
         self.stop_stream()
         path, _ = QFileDialog.getOpenFileName(
-            self, "选择图片", str(ROOT / "data" / "road_sign" / "test" / "images"),
-            "图片 (*.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)"
+            self,
+            "选择图片",
+            str(ROOT / "data" / "road_sign" / "test" / "images"),
+            "图片 (*.jpg *.jpeg *.png *.bmp *.webp);;所有文件 (*)",
         )
         if not path:
             return
