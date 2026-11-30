@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
 """
-道路标签识别 - 训练脚本
+道路标签识别 - 训练脚本.
 
 运行前请确认：
 1. 已运行 convert_labelme_to_yolo.py 生成 data/road_sign/road_sign.yaml
@@ -26,17 +25,25 @@ from train import main, parse_opt
 
 if __name__ == "__main__":
     args_list = [
-        "--data", str(ROOT / "data" / "road_sign" / "road_sign.yaml"),
-        "--weights", "yolov5s.pt",
-        "--epochs", "200",
-        "--batch-size", "16",
-        "--imgsz", "640",
-        "--freeze", "0",
-        "--project", "runs/train",
-        "--name", "road_sign",
+        "--data",
+        str(ROOT / "data" / "road_sign" / "road_sign.yaml"),
+        "--weights",
+        "yolov5s.pt",
+        "--epochs",
+        "200",
+        "--batch-size",
+        "16",
+        "--imgsz",
+        "640",
+        "--freeze",
+        "0",
+        "--project",
+        "runs/train",
+        "--name",
+        "road_sign",
     ]
     # 组装命令行参数
-    sys.argv = [sys.argv[0]] + args_list + sys.argv[1:]
+    sys.argv = [sys.argv[0], *args_list, *sys.argv[1:]]
     # 重点：先解析得到opt，再传给main
     opt = parse_opt()
     main(opt)
